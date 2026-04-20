@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Ouverture Atlantique — Révise</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #1a1c23;
+    --surface2: #22252f;
+    --border: #2e3140;
+    --text: #f0f0f5;
+    --muted: #6b7080;
+    --eco: #f5a623;
+    --pol: #4a9eff;
+    --soc: #2ecc71;
+    --cul: #b06aff;
+    --danger: #ff4757;
+    --success: #2ecc71;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+h1, h2, h3, .display { font-family: ‘Syne’, sans-serif; }
+
+/* ── APP SHELL ── */
+#app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; min-height: 100vh; padding: 24px 20px; animation: fadeIn .3s ease; }
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── HOME ── */
+.home-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 32px;
+}
+.logo { font-family: ‘Syne’, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+.logo span { color: var(–eco); }
+
+.stats-bar {
+display: flex;
+gap: 12px;
+margin-bottom: 32px;
+}
+.stat-pill {
+flex: 1;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 50px;
+padding: 10px 16px;
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 14px;
+font-weight: 600;
+}
+.stat-pill .icon { font-size: 18px; }
+
+.xp-bar-wrap { margin-bottom: 32px; }
+.xp-label { font-size: 12px; color: var(–muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.xp-bar { height: 8px; background: var(–surface2); border-radius: 50px; overflow: hidden; }
+.xp-fill { height: 100%; background: linear-gradient(90deg, var(–eco), #ff8c00); border-radius: 50px; transition: width .6s cubic-bezier(.34,1.56,.64,1); }
+
+.section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(–muted); margin-bottom: 16px; font-weight: 600; }
+
+.units-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+
+.unit-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 20px;
+cursor: pointer;
+transition: all .2s ease;
+position: relative;
+overflow: hidden;
+}
+.unit-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0;
+width: 4px; height: 100%;
+border-radius: 4px 0 0 4px;
+}
+.unit-card.eco::before { background: var(–eco); }
+.unit-card.pol::before { background: var(–pol); }
+.unit-card.soc::before { background: var(–soc); }
+.unit-card.cul::before { background: var(–cul); }
+
+.unit-card:hover { border-color: var(–muted); transform: translateY(-2px); }
+.unit-card:active { transform: scale(.98); }
+
+.unit-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.unit-name { font-family: ‘Syne’, sans-serif; font-size: 16px; font-weight: 700; }
+.unit-badge { font-size: 22px; }
+.unit-desc { font-size: 13px; color: var(–muted); line-height: 1.5; margin-bottom: 14px; }
+
+.unit-progress { height: 4px; background: var(–surface2); border-radius: 50px; overflow: hidden; }
+.unit-progress-fill { height: 100%; border-radius: 50px; transition: width .4s ease; }
+.eco .unit-progress-fill { background: var(–eco); }
+.pol .unit-progress-fill { background: var(–pol); }
+.soc .unit-progress-fill { background: var(–soc); }
+.cul .unit-progress-fill { background: var(–cul); }
+
+.unit-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.unit-count { font-size: 11px; color: var(–muted); }
+.unit-stars { font-size: 12px; }
+
+/* review button */
+.btn-review {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 18px 20px;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 12px;
+width: 100%;
+text-align: left;
+transition: all .2s;
+margin-bottom: 40px;
+}
+.btn-review:hover { border-color: var(–muted); }
+.btn-review .icon { font-size: 24px; }
+.btn-review .text { font-family: ‘Syne’, sans-serif; font-size: 15px; font-weight: 700; }
+.btn-review .sub { font-size: 12px; color: var(–muted); }
+
+/* ── LESSON SCREEN ── */
+.lesson-topbar {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 24px;
+}
+.btn-back {
+width: 40px; height: 40px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 50%;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+flex-shrink: 0;
+transition: all .2s;
+}
+.btn-back:hover { border-color: var(–muted); }
+
+.lesson-progress-bar {
+flex: 1;
+height: 8px;
+background: var(–surface2);
+border-radius: 50px;
+overflow: hidden;
+}
+.lesson-progress-fill {
+height: 100%;
+border-radius: 50px;
+transition: width .4s cubic-bezier(.34,1.56,.64,1);
+}
+
+.hearts { display: flex; gap: 4px; }
+.heart { font-size: 20px; transition: all .2s; }
+.heart.lost { opacity: 0.2; filter: grayscale(1); transform: scale(.8); }
+
+.lesson-content { flex: 1; display: flex; flex-direction: column; }
+
+/* ── EXERCISE: FLASHCARD ── */
+.ex-type-label {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 2px;
+color: var(–muted);
+margin-bottom: 8px;
+font-weight: 600;
+}
+.ex-question {
+font-family: ‘Syne’, sans-serif;
+font-size: 22px;
+font-weight: 700;
+margin-bottom: 28px;
+line-height: 1.3;
+}
+
+.flashcard-wrap {
+perspective: 1000px;
+flex: 1;
+margin-bottom: 24px;
+cursor: pointer;
+}
+.flashcard {
+width: 100%;
+height: 220px;
+position: relative;
+transform-style: preserve-3d;
+transition: transform .5s cubic-bezier(.4,0,.2,1);
+border-radius: var(–radius);
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back {
+position: absolute;
+inset: 0;
+border-radius: var(–radius);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 28px;
+backface-visibility: hidden;
+text-align: center;
+}
+.flashcard-front {
+background: var(–surface);
+border: 2px solid var(–border);
+}
+.flashcard-back {
+background: var(–surface2);
+border: 2px solid var(–border);
+transform: rotateY(180deg);
+}
+.flashcard-term {
+font-family: ‘Syne’, sans-serif;
+font-size: 28px;
+font-weight: 800;
+margin-bottom: 8px;
+}
+.flashcard-hint { font-size: 13px; color: var(–muted); }
+.flashcard-def { font-size: 15px; line-height: 1.6; color: var(–text); }
+.flashcard-tap { font-size: 12px; color: var(–muted); margin-top: 12px; }
+
+.fc-color-bar {
+width: 40px;
+height: 4px;
+border-radius: 50px;
+margin-bottom: 16px;
+}
+
+.fc-btns {
+display: flex;
+gap: 12px;
+margin-top: 8px;
+}
+.fc-btn {
+flex: 1;
+padding: 16px;
+border-radius: var(–radius);
+font-family: ‘Syne’, sans-serif;
+font-size: 14px;
+font-weight: 700;
+cursor: pointer;
+border: 2px solid transparent;
+transition: all .2s;
+}
+.fc-btn.bad { background: rgba(255,71,87,.15); border-color: var(–danger); color: var(–danger); }
+.fc-btn.good { background: rgba(46,204,113,.15); border-color: var(–success); color: var(–success); }
+.fc-btn:hover { opacity: .85; transform: translateY(-1px); }
+
+/* ── EXERCISE: MCQ ── */
+.mcq-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; flex: 1; }
+.mcq-opt {
+background: var(–surface);
+border: 2px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 16px 18px;
+cursor: pointer;
+font-size: 14px;
+line-height: 1.5;
+transition: all .15s;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.mcq-opt-letter {
+width: 28px; height: 28px;
+border-radius: 50%;
+background: var(–surface2);
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘Syne’, sans-serif;
+font-size: 13px;
+font-weight: 700;
+flex-shrink: 0;
+border: 1px solid var(–border);
+}
+.mcq-opt:hover:not(.locked) { border-color: var(–muted); background: var(–surface2); }
+.mcq-opt.correct { border-color: var(–success); background: rgba(46,204,113,.1); }
+.mcq-opt.wrong { border-color: var(–danger); background: rgba(255,71,87,.1); }
+.mcq-opt.locked { cursor: default; }
+
+/* ── EXERCISE: FILL BLANK ── */
+.blank-sentence {
+font-size: 18px;
+line-height: 1.8;
+margin-bottom: 24px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 20px;
+}
+.blank-input-wrap { margin-bottom: 24px; }
+.blank-input {
+width: 100%;
+background: var(–surface);
+border: 2px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 16px 18px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 16px;
+color: var(–text);
+outline: none;
+transition: border-color .2s;
+}
+.blank-input:focus { border-color: var(–muted); }
+.blank-input.correct { border-color: var(–success); background: rgba(46,204,113,.08); }
+.blank-input.wrong { border-color: var(–danger); background: rgba(255,71,87,.08); }
+
+/* ── EXERCISE: MATCH ── */
+.match-wrap { display: flex; gap: 10px; margin-bottom: 24px; flex: 1; }
+.match-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+background: var(–surface);
+border: 2px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 12px 10px;
+font-size: 12px;
+text-align: center;
+cursor: pointer;
+transition: all .15s;
+line-height: 1.4;
+min-height: 56px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.match-item.selected { border-color: #fff; background: var(–surface2); }
+.match-item.matched { border-color: var(–success); background: rgba(46,204,113,.1); opacity: .6; cursor: default; }
+.match-item.wrong-flash { border-color: var(–danger); background: rgba(255,71,87,.1); }
+
+/* ── ANSWER BANNER ── */
+.answer-banner {
+position: fixed;
+bottom: 0; left: 50%;
+transform: translateX(-50%);
+width: 100%;
+max-width: 480px;
+padding: 20px 20px 32px;
+border-radius: 20px 20px 0 0;
+display: none;
+flex-direction: column;
+gap: 12px;
+z-index: 100;
+animation: slideUp .25s ease;
+}
+@keyframes slideUp { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+.answer-banner.correct { background: #0d2818; border-top: 1px solid rgba(46,204,113,.3); display: flex; }
+.answer-banner.wrong { background: #2a0e12; border-top: 1px solid rgba(255,71,87,.3); display: flex; }
+.banner-title { font-family: ‘Syne’, sans-serif; font-size: 18px; font-weight: 800; }
+.banner-title.c { color: var(–success); }
+.banner-title.w { color: var(–danger); }
+.banner-answer { font-size: 14px; color: var(–muted); line-height: 1.5; }
+.banner-btn {
+background: var(–success);
+border: none;
+border-radius: var(–radius-sm);
+padding: 16px;
+font-family: ‘Syne’, sans-serif;
+font-size: 15px;
+font-weight: 700;
+color: #fff;
+cursor: pointer;
+transition: opacity .15s;
+margin-top: 4px;
+}
+.answer-banner.wrong .banner-btn { background: var(–danger); }
+.banner-btn:hover { opacity: .9; }
+
+/* ── BTN PRIMARY ── */
+.btn-primary {
+background: var(–text);
+color: var(–bg);
+border: none;
+border-radius: var(–radius-sm);
+padding: 18px;
+font-family: ‘Syne’, sans-serif;
+font-size: 15px;
+font-weight: 700;
+cursor: pointer;
+transition: all .15s;
+width: 100%;
+margin-top: auto;
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .3; cursor: default; transform: none; }
+
+/* ── COMPLETION SCREEN ── */
+.completion-screen { text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+.completion-emoji { font-size: 72px; animation: bounce 1s ease infinite alternate; }
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+.completion-title { font-family: ‘Syne’, sans-serif; font-size: 32px; font-weight: 800; }
+.completion-sub { color: var(–muted); font-size: 15px; max-width: 280px; }
+.completion-stats { display: flex; gap: 16px; margin-top: 8px; }
+.cstat { background: var(–surface); border: 1px solid var(–border); border-radius: var(–radius); padding: 16px 20px; text-align: center; }
+.cstat-num { font-family: ‘Syne’, sans-serif; font-size: 28px; font-weight: 800; }
+.cstat-label { font-size: 12px; color: var(–muted); margin-top: 2px; }
+.confetti-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; }
+
+/* ── REVIEW MODE ── */
+.review-header { margin-bottom: 24px; }
+.review-title { font-family: ‘Syne’, sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.review-sub { font-size: 14px; color: var(–muted); }
+
+.deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; overflow-y: auto; padding-bottom: 20px; }
+.deck-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 14px;
+cursor: pointer;
+transition: all .2s;
+}
+.deck-card:hover { border-color: var(–muted); transform: translateY(-1px); }
+.deck-card-term { font-family: ‘Syne’, sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.deck-card-tag { font-size: 10px; padding: 3px 7px; border-radius: 50px; display: inline-block; margin-bottom: 8px; font-weight: 600; }
+.tag-eco { background: rgba(245,166,35,.15); color: var(–eco); }
+.tag-pol { background: rgba(74,158,255,.15); color: var(–pol); }
+.tag-soc { background: rgba(46,204,113,.15); color: var(–soc); }
+.tag-cul { background: rgba(176,106,255,.15); color: var(–cul); }
+.deck-card-def { font-size: 11px; color: var(–muted); line-height: 1.5; }
+
+/* ── REVIEW CARD DETAIL ── */
+.card-detail-overlay {
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,.8);
+z-index: 300;
+display: none;
+align-items: flex-end;
+justify-content: center;
+padding: 20px;
+}
+.card-detail-overlay.show { display: flex; animation: fadeIn .2s ease; }
+.card-detail {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 28px;
+width: 100%;
+max-width: 440px;
+max-height: 70vh;
+overflow-y: auto;
+}
+.cd-term { font-family: ‘Syne’, sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+.cd-def { font-size: 15px; line-height: 1.7; color: #ccc; margin-bottom: 20px; }
+.cd-example { background: var(–surface2); border-radius: var(–radius-sm); padding: 14px; font-size: 13px; color: var(–muted); line-height: 1.6; border-left: 3px solid var(–muted); }
+.cd-close { margin-top: 16px; width: 100%; padding: 14px; background: var(–surface2); border: 1px solid var(–border); border-radius: var(–radius-sm); font-family: ‘Syne’, sans-serif; font-size: 14px; font-weight: 700; color: var(–text); cursor: pointer; }
+
+/* ── MISC ── */
+.spacer { flex: 1; }
+canvas.confetti-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+/* date badge */
+.date-badge {
+display: inline-block;
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 6px;
+padding: 2px 8px;
+font-family: ‘Syne’, sans-serif;
+font-size: 13px;
+font-weight: 700;
+margin-right: 4px;
+vertical-align: middle;
+}
+
+/* lives display during lesson */
+.lesson-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.lesson-meta-left { font-size: 13px; color: var(–muted); }
+</style>
+
+</head>
+<body>
+<div id="app">
+
+  <!-- ════ HOME ════ -->
+
+  <div id="screen-home" class="screen active">
+    <div class="home-header">
+      <div class="logo">RÉVISE<span>.</span></div>
+      <div style="font-size:13px;color:var(--muted);">L'Ouverture Atlantique</div>
+    </div>
+
+```
+<div class="stats-bar">
+  <div class="stat-pill"><span class="icon">🔥</span><span id="streak-count">0</span> jours</div>
+  <div class="stat-pill"><span class="icon">⭐</span><span id="xp-count">0</span> XP</div>
+  <div class="stat-pill"><span class="icon">💎</span><span id="gems-count">5</span> vies</div>
+</div>
+
+<div class="xp-bar-wrap">
+  <div class="xp-label"><span>Progression</span><span id="xp-label-num">0 / 200 XP</span></div>
+  <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+</div>
+
+<div class="section-title">Unités</div>
+<div class="units-list" id="units-list"></div>
+
+<div class="section-title">Révision</div>
+<button class="btn-review" onclick="startReview()">
+  <span class="icon">🃏</span>
+  <div>
+    <div class="text">Toutes les fiches</div>
+    <div class="sub">Parcourir les 20 notions clés</div>
+  </div>
+</button>
+```
+
+  </div>
+
+  <!-- ════ LESSON ════ -->
+
+  <div id="screen-lesson" class="screen">
+    <div class="lesson-topbar">
+      <button class="btn-back" onclick="goHome()">✕</button>
+      <div class="lesson-progress-bar">
+        <div class="lesson-progress-fill" id="lesson-progress-fill" style="width:0%"></div>
+      </div>
+      <div class="hearts" id="hearts-display"></div>
+    </div>
+    <div class="lesson-meta">
+      <div class="lesson-meta-left" id="lesson-step-label"></div>
+    </div>
+    <div class="lesson-content" id="lesson-content"></div>
+    <div class="answer-banner" id="answer-banner">
+      <div class="banner-title" id="banner-title"></div>
+      <div class="banner-answer" id="banner-answer"></div>
+      <button class="banner-btn" id="banner-btn" onclick="nextExercise()">Continuer</button>
+    </div>
+  </div>
+
+  <!-- ════ COMPLETION ════ -->
+
+  <div id="screen-completion" class="screen">
+    <div class="completion-screen">
+      <div class="completion-emoji" id="completion-emoji">🎉</div>
+      <div class="completion-title" id="completion-title">Bravo !</div>
+      <div class="completion-sub" id="completion-sub">T'as terminé cette unité</div>
+      <div class="completion-stats">
+        <div class="cstat"><div class="cstat-num" id="cstat-xp">+0</div><div class="cstat-label">XP gagné</div></div>
+        <div class="cstat"><div class="cstat-num" id="cstat-acc">0%</div><div class="cstat-label">Précision</div></div>
+        <div class="cstat"><div class="cstat-num" id="cstat-time">0s</div><div class="cstat-label">Temps</div></div>
+      </div>
+      <button class="btn-primary" style="max-width:300px;margin-top:12px" onclick="goHome()">← Retour</button>
+    </div>
+    <div class="confetti-wrap" id="confetti-wrap"></div>
+  </div>
+
+  <!-- ════ REVIEW ════ -->
+
+  <div id="screen-review" class="screen">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+      <button class="btn-back" onclick="goHome()">←</button>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800">Toutes les fiches</div>
+        <div style="font-size:13px;color:var(--muted)">Appuie pour voir la définition</div>
+      </div>
+    </div>
+    <div class="deck-grid" id="deck-grid"></div>
+  </div>
+
+  <!-- Card Detail Overlay -->
+
+  <div class="card-detail-overlay" id="card-detail-overlay" onclick="closeCardDetail(event)">
+    <div class="card-detail" id="card-detail-content">
+      <div class="cd-term" id="cd-term"></div>
+      <div class="cd-def" id="cd-def"></div>
+      <div class="cd-example" id="cd-example"></div>
+      <button class="cd-close" onclick="closeCardDetail()">Fermer</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════
+// DATA
+// ════════════════════════════════
+const CARDS = {
+  eco: [
+    {
+      term: "Potosí",
+      def: "Mine d'argent au Pérou (auj. Bolivie). Les Espagnols y font travailler les Amérindiens de force pour extraire des quantités colossales d'argent.",
+      example: "À utiliser pour : montrer que l'Europe s'enrichit grâce à l'exploitation des ressources américaines.",
+      date: null
+    },
+    {
+      term: "Séville",
+      def: "Port espagnol qui reçoit tout l'argent de Potosí. Il devient le centre économique du monde au XVIe siècle.",
+      example: "À utiliser pour : montrer que l'enrichissement de l'Europe passe par un port précis, contrôlé par l'Espagne.",
+      date: null
+    },
+    {
+      term: "L'Exclusif",
+      def: "Règle du monopole colonial : les colonies n'ont PAS le droit de vendre à d'autres pays. Tout doit passer par l'Espagne. Tout le profit revient à la métropole.",
+      example: "À utiliser pour : montrer que l'Espagne organise son enrichissement de façon systématique.",
+      date: null
+    },
+    {
+      term: "Les plantations",
+      def: "Grands champs de canne à sucre aux Antilles, très rentables. Ils sont travaillés par des esclaves et génèrent d'énormes profits pour les colons.",
+      example: "À utiliser pour : compléter l'axe économique avec une deuxième source de richesse en plus des mines.",
+      date: null
+    }
+  ],
+  pol: [
+    {
+      term: "Traité de Tordesillas",
+      def: "Accord de 1494 entre l'Espagne et le Portugal qui partage le monde en deux avec une ligne imaginaire. À l'est = Portugal, à l'ouest = Espagne. Personne d'autre n'est consulté.",
+      example: "À utiliser pour : montrer que l'Europe se croit en droit de décider pour le monde entier.",
+      date: "1494"
+    },
+    {
+      term: "Cortés",
+      def: "Conquistador espagnol qui détruit l'Empire Aztèque au Mexique en 1521. Il gagne grâce aux armes à feu, aux chevaux et aux alliés amérindiens ennemis des Aztèques.",
+      example: "À utiliser pour : illustrer la destruction militaire des civilisations américaines.",
+      date: "1521"
+    },
+    {
+      term: "Pizarro",
+      def: "Conquistador espagnol qui écrase l'Empire Inca au Pérou en 1532. Il capture et fait tuer l'empereur Atahualpa, effondrant tout l'empire en quelques mois.",
+      example: "À utiliser pour : deuxième exemple de destruction d'un grand empire, en parallèle de Cortés.",
+      date: "1532"
+    },
+    {
+      term: "Empire Aztèque",
+      def: "Grand empire d'Amérique centrale, dirigé depuis le Mexique. Détruit par Cortés en 1521. Existait depuis des siècles avant la conquête espagnole.",
+      example: "À utiliser pour : montrer que la colonisation détruit des civilisations qui existaient bien avant l'Europe.",
+      date: "1521"
+    },
+    {
+      term: "Empire Inca",
+      def: "Grand empire d'Amérique du Sud, basé au Pérou. Détruit par Pizarro en 1532. Son dernier empereur Atahualpa est capturé et exécuté.",
+      example: "À utiliser pour : deuxième civilisation détruite par la conquête, en complément de l'exemple aztèque.",
+      date: "1532"
+    }
+  ],
+  soc: [
+    {
+      term: "Choc microbien",
+      def: "Les Européens apportent des maladies (variole, rougeole) contre lesquelles les Amérindiens n'ont AUCUNE défense. Résultat : certaines régions perdent jusqu'à 90% de leur population.",
+      example: "À utiliser pour : expliquer pourquoi les Européens ont besoin de remplacer la main-d'œuvre amérindienne.",
+      date: null
+    },
+    {
+      term: "Traite négrière",
+      def: "Après la mort massive des Amérindiens (choc microbien), les Européens vont chercher des esclaves en Afrique de force pour travailler dans les colonies.",
+      example: "À utiliser pour : montrer la logique brutale du système colonial — on remplace les morts par de nouveaux esclaves.",
+      date: null
+    },
+    {
+      term: "Commerce triangulaire",
+      def: "Circuit en 3 étapes : 1) Europe → Afrique (marchandises) 2) Afrique → Amérique (esclaves) 3) Amérique → Europe (sucre, coton, tabac). Les navires ne repartent jamais à vide.",
+      example: "À utiliser pour : montrer que l'esclavage est organisé comme un système économique rationnel et cynique.",
+      date: null
+    },
+    {
+      term: "Métissage",
+      def: "Mélange des populations : Métis (Blanc + Amérindien), Mulâtre (Blanc + Noir), Créole (Européen né en Amérique). Crée une société hiérarchisée par la couleur de peau.",
+      example: "À utiliser pour : montrer que la société coloniale est structurée par la race, une hiérarchie que les Blancs contrôlent.",
+      date: null
+    }
+  ],
+  cul: [
+    {
+      term: "Échange Colombien",
+      def: "Transfert de plantes et animaux entre les deux continents. Europe ← Tomate, Pomme de terre, Cacao, Maïs. Amérique ← Blé, Canne à sucre, Cheval (le plus important).",
+      example: "À utiliser pour : montrer que la rencontre entre les deux mondes a aussi des effets positifs mutuels.",
+      date: null
+    },
+    {
+      term: "Évangélisation",
+      def: "Les missionnaires catholiques imposent le christianisme aux Amérindiens par la force, détruisant leurs croyances d'origine. C'est une violence culturelle autant que spirituelle.",
+      example: "À utiliser pour : montrer que la domination européenne n'est pas que militaire, elle est aussi culturelle.",
+      date: null
+    },
+    {
+      term: "Controverse de Valladolid",
+      def: "Débat en Espagne en 1550 sur les droits des Amérindiens. Las Casas (pour) vs Sepúlveda (contre). Premier grand débat de l'histoire sur les droits de l'homme.",
+      example: "À utiliser pour : montrer que même en Europe, certains remettent en question la violence coloniale.",
+      date: "1550"
+    },
+    {
+      term: "Las Casas",
+      def: "Prêtre espagnol qui défend les droits des Amérindiens lors de la Controverse de Valladolid (1550). Il dit qu'ils sont des hommes comme les autres et ne doivent pas être réduits en esclavage.",
+      example: "À utiliser pour : illustrer le camp humaniste dans le débat de Valladolid.",
+      date: "1550"
+    },
+    {
+      term: "Sepúlveda",
+      def: "Théologien espagnol qui justifie la conquête en disant que les Amérindiens sont 'inférieurs' et qu'il est juste de les soumettre. Son adversaire direct est Las Casas.",
+      example: "À utiliser pour : illustrer le camp colonialiste dans le débat de Valladolid, en opposition à Las Casas.",
+      date: "1550"
+    },
+    {
+      term: "Le cheval en Amérique",
+      def: "L'un des transferts les plus importants de l'Échange Colombien. Le cheval arrive en Amérique avec les Européens et transforme radicalement les sociétés amérindiennes (chasse, guerre, déplacements).",
+      example: "À utiliser pour : donner un exemple précis dans l'Échange Colombien côté Amérique.",
+      date: null
+    }
+  ]
+};
+
+const UNITS = [
+  { id: 'eco', name: 'Économique', badge: '💰', color: 'var(--eco)', cls: 'eco', desc: 'Potosí, Séville, l\'Exclusif, les plantations' },
+  { id: 'pol', name: 'Politique', badge: '⚔️', color: 'var(--pol)', cls: 'pol', desc: 'Tordesillas, Cortés, Pizarro, les empires' },
+  { id: 'soc', name: 'Social', badge: '🔗', color: 'var(--soc)', cls: 'soc', desc: 'Choc microbien, traite négrière, métissage' },
+  { id: 'cul', name: 'Culturel', badge: '🌍', color: 'var(--cul)', cls: 'cul', desc: 'Échange Colombien, Valladolid, Las Casas' }
+];
+
+// ════════════════════════════════
+// STATE
+// ════════════════════════════════
+let state = {
+  xp: 0,
+  streak: 1,
+  gems: 5,
+  progress: {},   // unitId -> 0-100
+  stars: {}       // unitId -> 0-3
+};
+
+// Try load from localStorage
+try {
+  const saved = localStorage.getItem('revise_state');
+  if (saved) state = JSON.parse(saved);
+} catch(e) {}
+
+function saveState() {
+  try { localStorage.setItem('revise_state', JSON.stringify(state)); } catch(e) {}
+}
+
+// Lesson
+let currentUnit = null;
+let exercises = [];
+let exIndex = 0;
+let hearts = 3;
+let correctCount = 0;
+let lessonStartTime = 0;
+let xpGained = 0;
+let selectedMatchLeft = null;
+let selectedMatchRight = null;
+let matchedPairs = 0;
+let totalMatchPairs = 0;
+
+// ════════════════════════════════
+// HOME RENDER
+// ════════════════════════════════
+function renderHome() {
+  // Stats
+  document.getElementById('xp-count').textContent = state.xp;
+  document.getElementById('streak-count').textContent = state.streak;
+  document.getElementById('gems-count').textContent = state.gems;
+
+  const xpPct = Math.min((state.xp % 200) / 200 * 100, 100);
+  document.getElementById('xp-fill').style.width = xpPct + '%';
+  document.getElementById('xp-label-num').textContent = `${state.xp % 200} / 200 XP`;
+
+  // Units
+  const ul = document.getElementById('units-list');
+  ul.innerHTML = '';
+  UNITS.forEach(u => {
+    const prog = state.progress[u.id] || 0;
+    const stars = state.stars[u.id] || 0;
+    const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    ul.innerHTML += `
+      <div class="unit-card ${u.cls}" onclick="startLesson('${u.id}')">
+        <div class="unit-top">
+          <div class="unit-name">${u.name}</div>
+          <div class="unit-badge">${u.badge}</div>
+        </div>
+        <div class="unit-desc">${u.desc}</div>
+        <div class="unit-progress"><div class="unit-progress-fill" style="width:${prog}%"></div></div>
+        <div class="unit-meta">
+          <div class="unit-count">${CARDS[u.id].length} fiches · ${prog}% maîtrisé</div>
+          <div class="unit-stars" style="color:${u.color}">${starStr}</div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ════════════════════════════════
+// LESSON BUILDER
+// ════════════════════════════════
+function buildExercises(unitId) {
+  const cards = CARDS[unitId];
+  const exList = [];
+
+  // 1. Flashcard for each card
+  cards.forEach(c => {
+    exList.push({ type: 'flashcard', card: c, unitId });
+  });
+
+  // 2. MCQ for each card
+  cards.forEach(c => {
+    const others = cards.filter(x => x.term !== c.term);
+    const shuffled = shuffle([...others]).slice(0, 3);
+    const options = shuffle([c, ...shuffled]);
+    exList.push({ type: 'mcq', card: c, options, unitId,
+      question: `Quelle est la définition de "${c.term}" ?`
+    });
+  });
+
+  // 3. Fill blank (term)
+  cards.slice(0, Math.min(cards.length, 4)).forEach(c => {
+    const sentence = buildBlankSentence(c);
+    exList.push({ type: 'fillblank', card: c, sentence, answer: c.term, unitId });
+  });
+
+  // 4. Match exercise (2 groups of pairs)
+  if (cards.length >= 4) {
+    const chunk1 = shuffle([...cards]).slice(0, 4);
+    exList.push({ type: 'match', pairs: chunk1, unitId });
+  }
+
+  // 5. Date MCQ for cards with dates
+  cards.filter(c => c.date).forEach(c => {
+    const wrongDates = ['1492','1494','1521','1532','1550','1600','1488'].filter(d => d !== c.date);
+    const opts = shuffle([c.date, ...shuffle(wrongDates).slice(0,3)]);
+    exList.push({ type: 'mcq', card: c, options: opts.map(d => ({term: d, def: ''})), isDate: true, unitId,
+      question: `En quelle année se passe l'événement lié à "${c.term}" ?`,
+      answer: c.date
+    });
+  });
+
+  return shuffle(exList);
+}
+
+function buildBlankSentence(card) {
+  const sentences = {
+    "Potosí": `Les Espagnols exploitent les mines de _____ pour extraire l'argent envoyé à Séville.`,
+    "Séville": `Le port de _____ devient le centre économique mondial grâce aux richesses américaines.`,
+    "L'Exclusif": `Le système de _____ oblige les colonies à commercer uniquement avec l'Espagne.`,
+    "Les plantations": `_____ de canne à sucre aux Antilles sont travaillées par des esclaves pour enrichir les colons.`,
+    "Traité de Tordesillas": `Le _____ de 1494 partage le monde entre l'Espagne et le Portugal.`,
+    "Cortés": `En 1521, _____ détruit l'Empire Aztèque grâce à ses armes et ses alliés amérindiens.`,
+    "Pizarro": `En 1532, _____ écrase l'Empire Inca et fait exécuter l'empereur Atahualpa.`,
+    "Choc microbien": `Le _____ tue jusqu'à 90% des Amérindiens, qui n'ont aucune défense contre les maladies européennes.`,
+    "Traite négrière": `La _____ remplace les Amérindiens décimés par des esclaves africains amenés de force.`,
+    "Commerce triangulaire": `Le _____ est un circuit en 3 étapes qui lie l'Europe, l'Afrique et l'Amérique.`,
+    "Métissage": `Le _____ crée de nouvelles catégories sociales : Métis, Mulâtres, Créoles.`,
+    "Échange Colombien": `L'_____ transfère la tomate et la pomme de terre vers l'Europe, et le cheval vers l'Amérique.`,
+    "Controverse de Valladolid": `La _____ de 1550 oppose Las Casas et Sepúlveda sur les droits des Amérindiens.`,
+    "Las Casas": `_____ défend les droits des Amérindiens lors du débat de Valladolid en 1550.`,
+    "Sepúlveda": `_____ justifie la conquête en disant que les Amérindiens sont inférieurs.`,
+    "Évangélisation": `L'_____ forcée impose le catholicisme aux Amérindiens, détruisant leurs croyances locales.`,
+    "Empire Aztèque": `L'_____ est détruit par Cortés en 1521 après des siècles d'existence.`,
+    "Empire Inca": `L'_____ est écrasé par Pizarro en 1532 quand il capture l'empereur Atahualpa.`,
+    "Le cheval en Amérique": `_____ est l'un des transferts les plus importants de l'Échange Colombien car il transforme les sociétés locales.`,
+  };
+  return sentences[card.term] || `Complète : _____ est une notion clé de l'ouverture atlantique.`;
+}
+
+// ════════════════════════════════
+// START LESSON
+// ════════════════════════════════
+function startLesson(unitId) {
+  currentUnit = unitId;
+  exercises = buildExercises(unitId);
+  exIndex = 0;
+  hearts = 3;
+  correctCount = 0;
+  xpGained = 0;
+  lessonStartTime = Date.now();
+
+  const unit = UNITS.find(u => u.id === unitId);
+  document.getElementById('lesson-progress-fill').style.background = unit.color;
+
+  showScreen('lesson');
+  renderExercise();
+}
+
+// ════════════════════════════════
+// RENDER EXERCISE
+// ════════════════════════════════
+function renderExercise() {
+  hideBanner();
+  const pct = (exIndex / exercises.length) * 100;
+  document.getElementById('lesson-progress-fill').style.width = pct + '%';
+  document.getElementById('lesson-step-label').textContent = `${exIndex + 1} / ${exercises.length}`;
+  renderHearts();
+
+  const ex = exercises[exIndex];
+  const unit = UNITS.find(u => u.id === ex.unitId);
+
+  const content = document.getElementById('lesson-content');
+
+  if (ex.type === 'flashcard') renderFlashcard(ex, unit, content);
+  else if (ex.type === 'mcq') renderMCQ(ex, unit, content);
+  else if (ex.type === 'fillblank') renderFillBlank(ex, unit, content);
+  else if (ex.type === 'match') renderMatch(ex, unit, content);
+}
+
+function renderFlashcard(ex, unit, content) {
+  content.innerHTML = `
+    <div class="ex-type-label">🃏 Flashcard — Retourne la carte</div>
+    <div class="ex-question">C'est quoi "${ex.card.term}" ?</div>
+    <div class="flashcard-wrap" onclick="flipCard(this)">
+      <div class="flashcard" id="fc-card">
+        <div class="flashcard-front">
+          <div class="fc-color-bar" style="background:${unit.color}"></div>
+          <div class="flashcard-term">${ex.card.term}</div>
+          ${ex.card.date ? `<div style="margin-top:8px"><span class="date-badge">${ex.card.date}</span></div>` : ''}
+          <div class="flashcard-tap">Appuie pour voir la définition 👆</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="fc-color-bar" style="background:${unit.color}"></div>
+          <div class="flashcard-def">${ex.card.def}</div>
+        </div>
+      </div>
+    </div>
+    <div id="fc-buttons" style="display:none">
+      <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px">Tu l'avais ?</div>
+      <div class="fc-btns">
+        <button class="fc-btn bad" onclick="fcAnswer(false)">😬 Pas vraiment</button>
+        <button class="fc-btn good" onclick="fcAnswer(true)">✅ Oui !</button>
+      </div>
+    </div>
+  `;
+}
+
+function flipCard(wrap) {
+  const card = wrap.querySelector('.flashcard');
+  card.classList.toggle('flipped');
+  if (card.classList.contains('flipped')) {
+    document.getElementById('fc-buttons').style.display = 'block';
+  }
+}
+
+function fcAnswer(good) {
+  if (good) {
+    correctCount++;
+    xpGained += 5;
+    nextExercise();
+  } else {
+    loseHeart();
+    nextExercise();
+  }
+}
+
+function renderMCQ(ex, unit, content) {
+  const letters = ['A','B','C','D'];
+  let optionsHTML = '';
+
+  if (ex.isDate) {
+    ex.options.forEach((opt, i) => {
+      optionsHTML += `
+        <div class="mcq-opt" id="opt-${i}" onclick="selectMCQ(${i}, '${opt.term}', '${ex.answer}', true)">
+          <div class="mcq-opt-letter">${letters[i]}</div>
+          <span>${opt.term}</span>
+        </div>
+      `;
+    });
+  } else {
+    ex.options.forEach((opt, i) => {
+      const safe = opt.def.replace(/'/g, "\\'").replace(/\n/g, ' ');
+      optionsHTML += `
+        <div class="mcq-opt" id="opt-${i}" onclick="selectMCQ(${i}, '${opt.term}', '${ex.card.term}', false)">
+          <div class="mcq-opt-letter">${letters[i]}</div>
+          <span>${opt.def || opt.term}</span>
+        </div>
+      `;
+    });
+  }
+
+  content.innerHTML = `
+    <div class="ex-type-label">❓ QCM — Choisis la bonne réponse</div>
+    <div class="ex-question">${ex.question}</div>
+    <div class="mcq-options">${optionsHTML}</div>
+  `;
+}
+
+function selectMCQ(i, chosen, correct, isDate) {
+  const opts = document.querySelectorAll('.mcq-opt');
+  opts.forEach(o => o.classList.add('locked'));
+
+  const chosenOpt = document.getElementById('opt-' + i);
+  if (chosen === correct) {
+    chosenOpt.classList.add('correct');
+    correctCount++;
+    xpGained += 10;
+    showBanner(true, 'Correct ! 🔥', `"${correct}" — bonne réponse !`);
+  } else {
+    chosenOpt.classList.add('wrong');
+    loseHeart();
+    showBanner(false, 'Raté 😬', `La bonne réponse était : ${correct}`);
+  }
+}
+
+function renderFillBlank(ex, unit, content) {
+  content.innerHTML = `
+    <div class="ex-type-label">✍️ Complète — Retrouve le terme</div>
+    <div class="ex-question">Quel terme complète cette phrase ?</div>
+    <div class="blank-sentence">${ex.sentence}</div>
+    <div class="blank-input-wrap">
+      <input class="blank-input" id="blank-input" type="text" placeholder="Tape ta réponse..." autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <button class="btn-primary" onclick="checkBlank('${ex.answer.replace(/'/g,"\\'")}')" id="blank-submit">Vérifier</button>
+  `;
+  setTimeout(() => document.getElementById('blank-input').focus(), 100);
+  document.getElementById('blank-input').addEventListener('keyup', e => {
+    if (e.key === 'Enter') checkBlank(ex.answer);
+  });
+}
+
+function checkBlank(answer) {
+  const inp = document.getElementById('blank-input');
+  const val = inp.value.trim();
+  const clean = s => s.toLowerCase().replace(/['']/g,"'").replace(/\s+/g,' ').trim();
+
+  if (clean(val) === clean(answer)) {
+    inp.classList.add('correct');
+    correctCount++;
+    xpGained += 12;
+    showBanner(true, 'Parfait ! ✨', `"${answer}" — exactement !`);
+  } else if (val.length === 0) {
+    inp.focus();
+    return;
+  } else {
+    // partial credit check
+    const similarity = clean(val).split('').filter((c,i) => c === clean(answer)[i]).length / clean(answer).length;
+    if (similarity > 0.7) {
+      inp.classList.add('correct');
+      correctCount++;
+      xpGained += 8;
+      showBanner(true, 'Presque parfait 👍', `Tu as écrit "${val}", la réponse était "${answer}"`);
+    } else {
+      inp.classList.add('wrong');
+      loseHeart();
+      showBanner(false, 'Pas tout à fait 😬', `La bonne réponse était : "${answer}"`);
+    }
+  }
+  document.getElementById('blank-submit').disabled = true;
+}
+
+function renderMatch(ex, unit, content) {
+  const pairs = ex.pairs;
+  totalMatchPairs = pairs.length;
+  matchedPairs = 0;
+  selectedMatchLeft = null;
+  selectedMatchRight = null;
+
+  const leftItems = shuffle([...pairs]);
+  const rightItems = shuffle([...pairs]);
+
+  let leftHTML = '', rightHTML = '';
+  leftItems.forEach((p, i) => {
+    leftHTML += `<div class="match-item" id="ml-${i}" data-term="${p.term}" onclick="selectLeft(${i},'${p.term.replace(/'/g,"\\'")}')">${p.term}</div>`;
+  });
+  rightItems.forEach((p, i) => {
+    const shortDef = p.def.slice(0, 55) + (p.def.length > 55 ? '…' : '');
+    rightHTML += `<div class="match-item" id="mr-${i}" data-term="${p.term}" onclick="selectRight(${i},'${p.term.replace(/'/g,"\\'")}')">${shortDef}</div>`;
+  });
+
+  content.innerHTML = `
+    <div class="ex-type-label">🔗 Association — Relie le terme à sa définition</div>
+    <div class="ex-question">Associe chaque terme à sa définition</div>
+    <div class="match-wrap">
+      <div class="match-col" id="match-left">${leftHTML}</div>
+      <div class="match-col" id="match-right">${rightHTML}</div>
+    </div>
+  `;
+}
+
+function selectLeft(idx, term) {
+  const el = document.getElementById('ml-' + idx);
+  if (el.classList.contains('matched')) return;
+  document.querySelectorAll('#match-left .match-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMatchLeft = { idx, term };
+  checkMatchPair();
+}
+
+function selectRight(idx, term) {
+  const el = document.getElementById('mr-' + idx);
+  if (el.classList.contains('matched')) return;
+  document.querySelectorAll('#match-right .match-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMatchRight = { idx, term };
+  checkMatchPair();
+}
+
+function checkMatchPair() {
+  if (!selectedMatchLeft || !selectedMatchRight) return;
+  const L = selectedMatchLeft;
+  const R = selectedMatchRight;
+  selectedMatchLeft = null;
+  selectedMatchRight = null;
+
+  if (L.term === R.term) {
+    document.getElementById('ml-' + L.idx).classList.replace('selected', 'matched');
+    document.getElementById('mr-' + R.idx).classList.replace('selected', 'matched');
+    matchedPairs++;
+    correctCount++;
+    xpGained += 8;
+    if (matchedPairs === totalMatchPairs) {
+      setTimeout(() => showBanner(true, 'Toutes les paires ! 🎯', `${totalMatchPairs} / ${totalMatchPairs} associations correctes !`), 300);
+    }
+  } else {
+    const lEl = document.getElementById('ml-' + L.idx);
+    const rEl = document.getElementById('mr-' + R.idx);
+    lEl.classList.add('wrong-flash');
+    rEl.classList.add('wrong-flash');
+    loseHeart();
+    setTimeout(() => {
+      lEl.classList.remove('wrong-flash', 'selected');
+      rEl.classList.remove('wrong-flash', 'selected');
+    }, 600);
+  }
+}
+
+// ════════════════════════════════
+// HEARTS & BANNER
+// ════════════════════════════════
+function renderHearts() {
+  const h = document.getElementById('hearts-display');
+  h.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    h.innerHTML += `<span class="heart ${i >= hearts ? 'lost' : ''}">❤️</span>`;
+  }
+}
+
+function loseHeart() {
+  hearts = Math.max(0, hearts - 1);
+  renderHearts();
+  if (hearts === 0) {
+    setTimeout(() => endLesson(false), 1500);
+  }
+}
+
+function showBanner(correct, title, answer) {
+  const b = document.getElementById('answer-banner');
+  const t = document.getElementById('banner-title');
+  const a = document.getElementById('banner-answer');
+
+  b.className = 'answer-banner ' + (correct ? 'correct' : 'wrong');
+  t.className = 'banner-title ' + (correct ? 'c' : 'w');
+  t.textContent = title;
+  a.textContent = answer;
+  b.style.display = 'flex';
+}
+
+function hideBanner() {
+  document.getElementById('answer-banner').style.display = 'none';
+}
+
+function nextExercise() {
+  hideBanner();
+  exIndex++;
+  if (exIndex >= exercises.length) {
+    endLesson(true);
+  } else {
+    renderExercise();
+  }
+}
+
+// ════════════════════════════════
+// END LESSON
+// ════════════════════════════════
+function endLesson(success) {
+  const elapsed = Math.round((Date.now() - lessonStartTime) / 1000);
+  const total = exercises.length;
+  const acc = Math.round((correctCount / Math.max(total, 1)) * 100);
+
+  // Update state
+  state.xp += xpGained;
+  const prevProg = state.progress[currentUnit] || 0;
+  state.progress[currentUnit] = Math.min(100, prevProg + (success ? 25 : 10));
+
+  // Stars based on accuracy
+  if (acc >= 90) state.stars[currentUnit] = 3;
+  else if (acc >= 70) state.stars[currentUnit] = Math.max(state.stars[currentUnit] || 0, 2);
+  else state.stars[currentUnit] = Math.max(state.stars[currentUnit] || 0, 1);
+
+  saveState();
+
+  document.getElementById('cstat-xp').textContent = '+' + xpGained;
+  document.getElementById('cstat-acc').textContent = acc + '%';
+  document.getElementById('cstat-time').textContent = elapsed + 's';
+  document.getElementById('completion-emoji').textContent = success ? (acc >= 90 ? '🏆' : '🎉') : '💪';
+  document.getElementById('completion-title').textContent = success ? (acc >= 90 ? 'Parfait !' : 'Bien joué !') : 'Pas mal !';
+  document.getElementById('completion-sub').textContent = success
+    ? `${acc}% de précision · ${xpGained} XP gagnés`
+    : `Continue comme ça, ça rentre !`;
+
+  showScreen('completion');
+  if (success) launchConfetti();
+}
+
+// ════════════════════════════════
+// REVIEW MODE
+// ════════════════════════════════
+function startReview() {
+  const grid = document.getElementById('deck-grid');
+  grid.innerHTML = '';
+  const tagLabels = { eco: 'Éco', pol: 'Politique', soc: 'Social', cul: 'Culturel' };
+
+  Object.entries(CARDS).forEach(([axe, cards]) => {
+    cards.forEach(c => {
+      grid.innerHTML += `
+        <div class="deck-card" onclick="showCardDetail('${axe}', '${c.term.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">
+          <div class="deck-card-tag tag-${axe}">${tagLabels[axe]}</div>
+          <div class="deck-card-term">${c.term}</div>
+          ${c.date ? `<div style="margin-bottom:6px"><span class="date-badge">${c.date}</span></div>` : ''}
+          <div class="deck-card-def">${c.def.slice(0, 60)}…</div>
+        </div>
+      `;
+    });
+  });
+  showScreen('review');
+}
+
+function showCardDetail(axe, term) {
+  const card = CARDS[axe].find(c => c.term === term);
+  if (!card) return;
+  const colors = { eco: 'var(--eco)', pol: 'var(--pol)', soc: 'var(--soc)', cul: 'var(--cul)' };
+  document.getElementById('cd-term').textContent = card.term;
+  document.getElementById('cd-term').style.color = colors[axe];
+  document.getElementById('cd-def').textContent = card.def;
+  document.getElementById('cd-example').textContent = card.example;
+  document.getElementById('card-detail-overlay').classList.add('show');
+}
+
+function closeCardDetail(e) {
+  if (!e || e.target === document.getElementById('card-detail-overlay') || !e.target) {
+    document.getElementById('card-detail-overlay').classList.remove('show');
+  }
+}
+
+// ════════════════════════════════
+// NAV
+// ════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function goHome() {
+  showScreen('home');
+  renderHome();
+}
+
+// ════════════════════════════════
+// CONFETTI
+// ════════════════════════════════
+function launchConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '<canvas class="confetti-canvas" id="confetti-canvas"></canvas>';
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20,
+    vx: (Math.random() - 0.5) * 4,
+    vy: Math.random() * 4 + 2,
+    size: Math.random() * 8 + 4,
+    color: ['#f5a623','#4a9eff','#2ecc71','#b06aff','#ff6b6b','#fff'][Math.floor(Math.random() * 6)],
+    rot: Math.random() * 360,
+    rotV: (Math.random() - 0.5) * 8
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      p.vy += 0.05;
+    });
+    frame++;
+    if (frame < 120) requestAnimationFrame(draw);
+    else wrap.innerHTML = '';
+  }
+  draw();
+}
+
+// ════════════════════════════════
+// UTILS
+// ════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+renderHome();
+</script>
+
+</body>
+</html>
